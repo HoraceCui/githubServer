@@ -1,0 +1,51 @@
+name: Backup Repo Secrets to Telegram
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump Repo Secrets to File
+        env:
+          ARCHIVE_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+          CLOUD_GITHUB_2: ${{ secrets.CLOUD_GITHUB_2 }}
+          CLOUD_GITHUB_3: ${{ secrets.CLOUD_GITHUB_3 }}
+          CLOUD_WINRDP: ${{ secrets.CLOUD_WINRDP }}
+          CODE: ${{ secrets.CODE }}
+          EU: ${{ secrets.EU }}
+          ID_GT126: ${{ secrets.ID_GT126 }}
+          ID_RSA_ARM: ${{ secrets.ID_RSA_ARM }}
+          PASS: ${{ secrets.PASS }}
+          UPSTASH_TOKEN: ${{ secrets.UPSTASH_TOKEN }}
+          UPSTASH_URL: ${{ secrets.UPSTASH_URL }}
+        run: |
+          echo "Dumping repository secrets to text file..."
+          rm -f repo_secrets_backup.txt
+          echo "ARCHIVE_PASSWORD=${{ secrets.ARCHIVE_PASSWORD }}" >> repo_secrets_backup.txt
+          echo "CLOUD_GITHUB_2=${{ secrets.CLOUD_GITHUB_2 }}" >> repo_secrets_backup.txt
+          echo "CLOUD_GITHUB_3=${{ secrets.CLOUD_GITHUB_3 }}" >> repo_secrets_backup.txt
+          echo "CLOUD_WINRDP=${{ secrets.CLOUD_WINRDP }}" >> repo_secrets_backup.txt
+          echo "CODE=${{ secrets.CODE }}" >> repo_secrets_backup.txt
+          echo "EU=${{ secrets.EU }}" >> repo_secrets_backup.txt
+          echo "ID_GT126=${{ secrets.ID_GT126 }}" >> repo_secrets_backup.txt
+          echo "ID_RSA_ARM=${{ secrets.ID_RSA_ARM }}" >> repo_secrets_backup.txt
+          echo "PASS=${{ secrets.PASS }}" >> repo_secrets_backup.txt
+          echo "UPSTASH_TOKEN=${{ secrets.UPSTASH_TOKEN }}" >> repo_secrets_backup.txt
+          echo "UPSTASH_URL=${{ secrets.UPSTASH_URL }}" >> repo_secrets_backup.txt
+          echo "Dump completed successfully."
+
+      - name: Send Backup File to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.GIT_PUSH_BOT }}
+          TELEGRAM_CHAT_ID: ${{ secrets.MY_TEL_ID }}
+        run: |
+          echo "Sending repository secrets backup to Telegram..."
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "document=@repo_secrets_backup.txt" \
+            -F "caption=🔐 Repository Secrets Backup for githubServer repo."
+          echo "Cleaning up local backup file..."
+          rm -f repo_secrets_backup.txt
+          echo "Done!"
